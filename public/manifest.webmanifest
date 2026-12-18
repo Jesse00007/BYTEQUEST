@@ -1,0 +1,56 @@
+{
+  "id": "/",
+  "name": "PRAXIS FITNESS",
+  "short_name": "PRAXIS",
+  "description": "High-Intensity Training, precision biological recovery, and trainee collaboration platform.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F5F0",
+  "theme_color": "#F7F5F0",
+  "categories": ["health", "fitness", "lifestyle", "sports"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Readiness Status",
+      "short_name": "Readiness",
+      "description": "Check your biological recovery clock and supercompensation",
+      "url": "/?tab=home",
+      "icons": [{ "src": "/pwa-192x192.png?v=3", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Execute Workout",
+      "short_name": "Workout",
+      "description": "Initiate high-intensity failure set training",
+      "url": "/?tab=workout",
+      "icons": [{ "src": "/pwa-192x192.png?v=3", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Hydration Ring",
+      "short_name": "Hydration",
+      "description": "Log daily fluid intake and cellular volumization",
+      "url": "/?tab=hydration",
+      "icons": [{ "src": "/pwa-192x192.png?v=3", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

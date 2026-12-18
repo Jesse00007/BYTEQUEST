@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <defs>
+    <linearGradient id="praxis-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D8B979" />
+      <stop offset="50%" stop-color="#C5A059" />
+      <stop offset="100%" stop-color="#9E7937" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="20" fill="#F8F5F0" stroke="#C5A059" stroke-width="3.5" />
+  <!-- Deep Espresso Stem & Outer P Bowl -->
+  <path fill="#231A16" d="M18 86 L49 23 C53 16 58 14 66 14 C80 14 89 24 89 38 C89 53 79 62 63 62 L49 62 L53 55 L63 55 C74 55 81 48 81 38 C81 28 74 21 65 21 C59 21 56 23 53 29 L26 86 Z" />
+  <path fill="#231A16" d="M29 86 L55 32 C57 28 60 27 65 27 C70 27 74 31 74 38 C74 44 69 49 62 49 L56 49 L59 42 L62 42 C65 42 67 40 67 38 C67 34 65 33 62 33 C60 33 59 34 57 37 L35 83 C33 86 31 86 29 86 Z" />
+  <!-- Interlocking Ivory Gap Mask -->
+  <path fill="#F8F5F0" d="M11 70 L39 14 L54 14 L30 57 L57 46 C64 43 70 36 73 25 L82 29 C77 45 68 53 56 58 L10 77 Z" />
+  <!-- Champagne Gold Interlocking Chevron & Ribbon -->
+  <path fill="url(#praxis-gold)" d="M13 65 L35 20 C37 16 40 14 44 14 L46 14 L25 56 L58 43 C66 40 72 34 75 23 L80 26 C77 40 69 48 59 52 L13 65 Z" />
+  <path fill="url(#praxis-gold)" d="M11 75 L15 68 L61 54 C72 50 80 41 83 28 L86 33 C83 47 73 56 60 61 L11 75 Z" />
+  <path fill="url(#praxis-gold)" d="M29 51 L48 14 L53 14 L36 48 Z" />
+</svg>

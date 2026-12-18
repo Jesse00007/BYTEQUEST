@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public athletic profile for trainee",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth user ID",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Trainee display name",
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Trainee avatar URL",
+          "maxLength": 1024
+        },
+        "bio": {
+          "type": "string",
+          "description": "Trainee motto or training focus",
+          "maxLength": 280
+        },
+        "streak": {
+          "type": "number",
+          "description": "Consecutive rest/workout adherence streak"
+        },
+        "totalWorkouts": {
+          "type": "number",
+          "description": "Total completed high-intensity sessions"
+        },
+        "primarySplit": {
+          "type": "string",
+          "description": "Current active split name",
+          "maxLength": 100
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when user first registered"
+        },
+        "lastActive": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of most recent activity"
+        }
+      },
+      "required": ["userId", "displayName"]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Private PII and personalized session data accessible only by the owner",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Google account email address",
+          "maxLength": 256
+        },
+        "loginCount": {
+          "type": "number",
+          "description": "Number of times trainee has authenticated"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of latest login"
+        },
+        "welcomeMessage": {
+          "type": "string",
+          "description": "Latest personalized welcome message generated on login",
+          "maxLength": 500
+        }
+      },
+      "required": ["email", "loginCount"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "A collaborative feed post celebrating workout progress, PRs, or training Q&A",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique post document ID",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "description": "Auth ID of author",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Name of post author",
+          "maxLength": 80
+        },
+        "authorPhoto": {
+          "type": "string",
+          "description": "Avatar photo URL of author",
+          "maxLength": 1024
+        },
+        "title": {
+          "type": "string",
+          "description": "Post headline or PR summary",
+          "maxLength": 140
+        },
+        "content": {
+          "type": "string",
+          "description": "Detailed notes, Mentzer quotes, or failure set breakdown",
+          "maxLength": 1500
+        },
+        "postType": {
+          "type": "string",
+          "description": "Category of post: workout_log, personal_record, discussion, recovery_walk",
+          "enum": ["workout_log", "personal_record", "discussion", "recovery_walk"]
+        },
+        "exerciseName": {
+          "type": "string",
+          "description": "Optional tagged movement",
+          "maxLength": 100
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Optional load lifted in kilograms"
+        },
+        "reps": {
+          "type": "number",
+          "description": "Reps achieved to failure"
+        },
+        "fistBumpsCount": {
+          "type": "number",
+          "description": "Trainee reaction count"
+        },
+        "commentsCount": {
+          "type": "number",
+          "description": "Number of replies"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["id", "userId", "authorName", "title", "content", "postType"]
+    },
+    "CommunityComment": {
+      "title": "CommunityComment",
+      "description": "Trainee comments or encouragement on a community post",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique comment ID",
+          "maxLength": 128
+        },
+        "postId": {
+          "type": "string",
+          "description": "Parent post ID",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "description": "Author user ID",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Author display name",
+          "maxLength": 80
+        },
+        "authorPhoto": {
+          "type": "string",
+          "description": "Author avatar URL",
+          "maxLength": 1024
+        },
+        "content": {
+          "type": "string",
+          "description": "Comment text",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["id", "postId", "userId", "authorName", "content"]
+    },
+    "PostReaction": {
+      "title": "PostReaction",
+      "description": "Fist-bump or respect reaction to a community workout",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Reacting user ID",
+          "maxLength": 128
+        },
+        "userName": {
+          "type": "string",
+          "description": "Reacting user name",
+          "maxLength": 80
+        },
+        "reactionType": {
+          "type": "string",
+          "description": "Reaction emoji/token",
+          "enum": ["fist_bump", "fire", "respect", "iron_mind"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of reaction"
+        }
+      },
+      "required": ["userId", "reactionType"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Public trainee profile with training achievements and avatar"
+    },
+    "/users/{userId}/private/account": {
+      "schema": "UserPrivateAccount",
+      "description": "Private trainee email, login history, and welcome messages"
+    },
+    "/posts/{postId}": {
+      "schema": "CommunityPost",
+      "description": "Shared workout feeds, PR announcements, and training debriefs"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": "CommunityComment",
+      "description": "Replies and discussions on community workouts"
+    },
+    "/posts/{postId}/reactions/{reactionId}": {
+      "schema": "PostReaction",
+      "description": "Trainee fist-bumps and respect reactions"
+    }
+  }
+}

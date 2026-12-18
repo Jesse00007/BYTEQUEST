@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation for UserProfile
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 80 &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2048)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 280)) &&
+             (!('streak' in data) || data.streak is number) &&
+             (!('totalWorkouts' in data) || data.totalWorkouts is number) &&
+             (!('primarySplit' in data) || (data.primarySplit is string && data.primarySplit.size() <= 100)) &&
+             (!('joinedAt' in data) || (data.joinedAt is string && data.joinedAt.size() <= 100)) &&
+             (!('lastActive' in data) || (data.lastActive is string && data.lastActive.size() <= 100));
+    }
+
+    // Validation for UserPrivateAccount
+    function isValidPrivateAccount(data) {
+      return data.email is string && data.email.size() <= 256 &&
+             data.loginCount is number && data.loginCount >= 1 &&
+             (!('lastLoginAt' in data) || (data.lastLoginAt is string && data.lastLoginAt.size() <= 100)) &&
+             (!('welcomeMessage' in data) || (data.welcomeMessage is string && data.welcomeMessage.size() <= 1000));
+    }
+
+    // Validation for CommunityPost
+    function isValidPost(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 80 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 140 &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 1500 &&
+             data.postType in ['workout_log', 'personal_record', 'discussion', 'recovery_walk'] &&
+             (!('authorPhoto' in data) || (data.authorPhoto is string && data.authorPhoto.size() <= 1024)) &&
+             (!('exerciseName' in data) || (data.exerciseName is string && data.exerciseName.size() <= 100)) &&
+             (!('weightKg' in data) || data.weightKg is number) &&
+             (!('reps' in data) || data.reps is number) &&
+             (!('fistBumpsCount' in data) || data.fistBumpsCount is number) &&
+             (!('commentsCount' in data) || data.commentsCount is number);
+    }
+
+    // Validation for CommunityComment
+    function isValidComment(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.postId is string && data.postId.size() <= 128 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 80 &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 600 &&
+             (!('authorPhoto' in data) || (data.authorPhoto is string && data.authorPhoto.size() <= 1024));
+    }
+
+    // Validation for PostReaction
+    function isValidReaction(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.reactionType in ['fist_bump', 'fire', 'respect', 'iron_mind'] &&
+             (!('userName' in data) || (data.userName is string && data.userName.size() <= 80));
+    }
+
+    // Public User Profiles
+    match /users/{userId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isOwner(userId) && isValidUserProfile(incoming());
+      allow delete: if false;
+
+      // Private Account Subcollection (isolated PII & login data)
+      match /private/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidPrivateAccount(incoming());
+        allow delete: if false;
+      }
+    }
+
+    // Community Feed Posts
+    match /posts/{postId} {
+      allow read, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(postId) && isValidPost(incoming());
+      allow update: if isSignedIn() && isValidId(postId) && (
+        // Author updating content
+        (existing().userId == request.auth.uid && isValidPost(incoming())) ||
+        // Other trainees incrementing counters (reactions / comments)
+        (incoming().diff(existing()).affectedKeys().hasOnly(['fistBumpsCount', 'commentsCount']))
+      );
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+
+      // Subcollection: Comments
+      match /comments/{commentId} {
+        allow read, list: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidComment(incoming());
+        allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidComment(incoming());
+        allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+      }
+
+      // Subcollection: Reactions
+      match /reactions/{reactionId} {
+        allow read, list: if isSignedIn();
+        allow create, update: if isSignedIn() && isValidId(reactionId) && isValidReaction(incoming());
+        allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+      }
+    }
+  }
+}

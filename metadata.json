@@ -1,0 +1,8 @@
+{
+  "name": "PRAXIS FITNESS",
+  "description": "Your all in one fitness, diet and gym app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
